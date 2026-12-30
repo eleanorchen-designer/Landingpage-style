@@ -288,6 +288,8 @@ def build(data):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows 主控台預設不是 UTF-8
+        stream.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=["gallery", "spec", "build"])
     p.add_argument("content", nargs="?")
@@ -297,7 +299,7 @@ def main():
     if a.cmd == "build":
         if not a.content:
             p.error("build 需要 content.json")
-        data = json.loads(Path(a.content).read_text(encoding="utf-8"))
+        data = json.loads(Path(a.content).read_text(encoding="utf-8-sig"))
         errs = validate(data)
         if errs:
             sys.exit("內容檔有誤：\n" + "\n".join(errs))
